@@ -1,0 +1,12 @@
+# Despliegue en Render (plan gratuito). En el panel de Render, pon MOD_TOKEN
+# como variable de entorno secreta. No escribas aquí ningún token real.
+services:
+  - type: web
+    name: buscar-boxeadores-amateur-backend
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production

@@ -1,0 +1,1 @@
+{"$schema":"https://openapi.vercel.sh/vercel.json","functions":{"api/[...ruta].js":{"maxDuration":10},"api/index.js":{"maxDuration":10}},"outputDirectory":"web"}

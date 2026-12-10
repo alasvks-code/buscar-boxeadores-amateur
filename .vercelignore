@@ -1,0 +1,10 @@
+capacitor
+android-twa
+backend
+backend/data
+tests
+Dockerfile
+tools
+node_modules
+.env
+.vercel

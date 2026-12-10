@@ -1,0 +1,32 @@
+:root{--negro:#111;--rojo:#d90429;--gris:#f4f4f4;--borde:#ddd;--texto:#222}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--texto);background:#fff;line-height:1.5}
+header{background:var(--negro);color:#fff;padding:1rem}
+header .wrap{max-width:960px;margin:auto;display:flex;gap:1rem;align-items:center}
+header img{width:72px;height:72px;border-radius:16px;background:#fff}
+header h1{margin:0;font-size:1.5rem}
+header p{margin:.2rem 0 0;color:#ccc}
+main{max-width:960px;margin:auto;padding:1rem}
+h2{border-bottom:3px solid var(--rojo);padding-bottom:.3rem}
+table{width:100%;border-collapse:collapse;margin:.5rem 0 1rem}
+th,td{border:1px solid var(--borde);padding:.45rem .6rem;text-align:left}
+th{background:var(--gris)}
+.tabla-botones{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}
+.tabla-botones button{padding:.45rem .7rem;border:1px solid var(--borde);border-radius:999px;background:#fff;cursor:pointer}
+.tabla-botones button[aria-pressed="true"]{background:var(--rojo);color:#fff;border-color:var(--rojo)}
+form label{display:block;margin:.6rem 0 .2rem;font-weight:600}
+form input,form select{width:100%;padding:.6rem;border:1px solid var(--borde);border-radius:8px;font-size:1rem}
+form .fila{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+@media(max-width:600px){form .fila{grid-template-columns:1fr}}
+button.principal{background:var(--rojo);color:#fff;border:0;padding:.8rem 1.2rem;border-radius:10px;font-size:1rem;cursor:pointer;margin-top:1rem}
+button.secundario{background:#fff;border:1px solid var(--borde);padding:.5rem .8rem;border-radius:8px;cursor:pointer}
+.card{border:1px solid var(--borde);border-radius:12px;padding:1rem;margin:.8rem 0}
+.card h3{margin:.1rem 0}
+.pill{display:inline-block;background:var(--gris);border-radius:999px;padding:.15rem .6rem;margin:.15rem .2rem .15rem 0;font-size:.9rem}
+.contactar{display:inline-block;background:var(--rojo);color:#fff;padding:.7rem 1rem;border-radius:10px;text-decoration:none;margin-top:.5rem}
+.aviso{background:#fff3cd;border:1px solid #ffe08a;border-radius:10px;padding:.8rem;margin:1rem 0}
+.error{color:#b00020;font-weight:600}
+.filtros{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.6rem}
+.filtros label{font-weight:600;font-size:.9rem}
+.filtros select,.filtros input{width:100%;padding:.5rem;border:1px solid var(--borde);border-radius:8px}
+footer{max-width:960px;margin:auto;padding:1rem;color:#666;font-size:.9rem}

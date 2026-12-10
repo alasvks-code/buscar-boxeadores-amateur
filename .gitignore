@@ -1,0 +1,16 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+.vercel
+backend/data/
+*.db
+*.keystore
+*.jks
+keystore.properties
+*.aab
+*.apk
+capacitor/android/app/build/
+capacitor/android/.gradle/
+tools/
+.DS_Store
