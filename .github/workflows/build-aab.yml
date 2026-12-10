@@ -1,0 +1,92 @@
+name: Build AAB (Play Store)
+
+# Compila el AAB en la nube (GitHub Actions) porque en la máquina de
+# trabajo no hay memoria suficiente para Gradle. Se ejecuta a mano desde
+# la pestaña Actions del repo, o con cada push a main.
+#
+# Requisitos previos (una sola vez, en GitHub → Settings → Secrets):
+#   KEYSTORE_BASE64   keystore codificado en base64 (ver PLAYSTORE_FICHA.md)
+#   KEYSTORE_PASSWORD contraseña del keystore
+#   KEY_ALIAS         alias de la clave (p. ej. buscar-boxeadores)
+#   KEY_PASSWORD      contraseña de la clave
+# Sin esos secretos, el workflow compila igual un AAB sin firmar (solo
+# para comprobar que la compilación funciona); ese AAB NO se puede subir
+# a Play Console, que exige un AAB firmado.
+#
+# El AAB firmado queda en Actions → esta ejecución → Artifacts
+# (app-release.aab). Sin secretos, el artefacto se llama app-release-unsigned.aab.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'capacitor/**'
+      - 'web/**'
+      - '.github/workflows/build-aab.yml'
+
+jobs:
+  build-aab:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: capacitor/package-lock.json
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Sync Capacitor (copia web/ a la app Android)
+        working-directory: capacitor
+        run: |
+          npm ci
+          npx cap sync android
+
+      - name: Restore signing keystore (solo si hay secretos)
+        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        working-directory: capacitor/android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > app/upload.keystore
+          cat > keystore.properties <<EOF
+          storeFile=upload.keystore
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+
+      - name: Build release AAB
+        working-directory: capacitor/android
+        run: ./gradlew bundleRelease --no-daemon
+
+      - name: Upload signed AAB
+        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release.aab
+          path: capacitor/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
+
+      - name: Upload unsigned AAB (sin secretos de firma)
+        if: ${{ secrets.KEYSTORE_BASE64 == '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-unsigned.aab
+          path: capacitor/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 7
