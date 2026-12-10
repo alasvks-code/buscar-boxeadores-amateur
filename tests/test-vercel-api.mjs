@@ -148,5 +148,48 @@ test("editar, cerrar y borrar solo con el editToken; editar vuelve a pendiente",
 test("el panel de moderación se sirve en /api/moderacion", async () => {
   const r = await fetch(`${base}/api/moderacion`);
   assert.equal(r.status, 200);
-  assert.match(await r.text(), /Moderación/);
+  const html = await r.text();
+  assert.match(html, /Moderación/);
+  // En Vercel el panel cuelga de /api: sus llamadas deben llevar el prefijo.
+  assert.match(html, /location\.pathname\.startsWith\("\/api\/"\)/);
+  assert.match(html, /API\+"\/moderacion\/pendientes/);
+  assert.match(html, /API\+"\/anuncios\/"/);
+});
+
+test("las rutas de varios segmentos funcionan con sus archivos propios de Vercel", async () => {
+  // En los despliegues por zip de Vercel, el catch-all api/[...ruta].js no
+  // recibe rutas de varios segmentos (devuelve el 404 de la plataforma), así
+  // que cada una tiene su archivo en api/. Se comprueba que esos archivos
+  // sirven la misma ruta que el handler general.
+  const pendientes = (await import("../api/moderacion/pendientes.js")).default;
+  const porId = (await import("../api/anuncios/[id].js")).default;
+
+  const sirve = async (handler) => {
+    const s = http.createServer(handler);
+    await new Promise((r) => s.listen(0, "127.0.0.1", r));
+    return { s, base: `http://127.0.0.1:${s.address().port}` };
+  };
+  const a = await sirve(pendientes);
+  const b = await sirve(porId);
+  try {
+    const p = await fetch(`${a.base}/api/moderacion/pendientes?token=${MOD_TOKEN}`);
+    assert.equal(p.status, 200, "pendientes con token válido");
+    assert.deepEqual(await p.json(), []);
+
+    const sin = await fetch(`${a.base}/api/moderacion/pendientes?token=malo`);
+    assert.equal(sin.status, 403, "pendientes con token malo se rechaza");
+
+    const { cuerpo } = await postAnuncio(valido());
+    const apr = await fetch(`${b.base}/api/anuncios/${cuerpo.id}/aprobar`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ modToken: MOD_TOKEN }),
+    });
+    assert.equal(apr.status, 200, "aprobar por el archivo [id].js");
+    const uno = await fetch(`${b.base}/api/anuncios/${cuerpo.id}`);
+    assert.equal(uno.status, 200, "ver un anuncio por el archivo [id].js");
+    assert.equal((await uno.json()).nombre, "Boxeadora de prueba");
+  } finally {
+    await new Promise((r) => a.s.close(r));
+    await new Promise((r) => b.s.close(r));
+  }
 });
