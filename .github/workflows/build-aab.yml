@@ -44,11 +44,11 @@ jobs:
           cache: npm
           cache-dependency-path: capacitor/package-lock.json
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       # La imagen ubuntu del runner ya trae el SDK de Android; la acción
       # android-actions/setup-android@v3 falla aquí porque intenta instalar
