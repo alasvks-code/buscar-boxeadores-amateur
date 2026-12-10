@@ -1,1 +1,1 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","functions":{"api/[...ruta].js":{"maxDuration":10},"api/index.js":{"maxDuration":10}},"outputDirectory":"web"}
+{"$schema":"https://openapi.vercel.sh/vercel.json","functions":{"api/[...ruta].js":{"maxDuration":10},"api/anuncios/[id].js":{"maxDuration":10},"api/anuncios/[id]/aprobar.js":{"maxDuration":10},"api/anuncios/[id]/estado.js":{"maxDuration":10},"api/anuncios/[id]/rechazar.js":{"maxDuration":10},"api/index.js":{"maxDuration":10},"api/moderacion/pendientes.js":{"maxDuration":10}},"outputDirectory":"web"}
