@@ -28,6 +28,11 @@ on:
 jobs:
   build-aab:
     runs-on: ubuntu-latest
+    # `secrets` no se puede usar en un `if:` (GitHub lo rechaza al validar
+    # el workflow), así que se evalúa una sola vez aquí, en `env`, y los
+    # pasos usan `env.HAS_KEYSTORE`.
+    env:
+      HAS_KEYSTORE: ${{ secrets.KEYSTORE_BASE64 != '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -55,7 +60,7 @@ jobs:
           npx cap sync android
 
       - name: Restore signing keystore (solo si hay secretos)
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        if: env.HAS_KEYSTORE == 'true'
         working-directory: capacitor/android
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -76,7 +81,7 @@ jobs:
         run: ./gradlew bundleRelease --no-daemon
 
       - name: Upload signed AAB
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        if: env.HAS_KEYSTORE == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: app-release.aab
@@ -84,7 +89,7 @@ jobs:
           retention-days: 30
 
       - name: Upload unsigned AAB (sin secretos de firma)
-        if: ${{ secrets.KEYSTORE_BASE64 == '' }}
+        if: env.HAS_KEYSTORE == 'false'
         uses: actions/upload-artifact@v4
         with:
           name: app-release-unsigned.aab
